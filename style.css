@@ -6,12 +6,13 @@
     margin: 0;
     padding: 0;
     font-family: "TTT";
+    box-sizing: border-box;
 }
 
 :root {
-    --primary-color: #F4F4F6;
-    --secondary-color: #E7E7E7;
-    --tertiary-color: #D2D2D4;
+    --primary-color: #d7d5d5;
+    --secondary-color: #9a9696;
+    --tertiary-color: #2B2A2A;
     --extra-color: #fbca1f;
 
     --shadow-color: black;
@@ -37,6 +38,48 @@ body {
 h1 {
     font-size: 100px;
 }
+
+dialog {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 1rem;
+    width: 25rem;
+
+    border-radius: 15px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+
+    label {
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    input {
+        width: 100%;
+        padding: 1ch 1ch;
+        margin: 8px 0;
+        display: inline;
+        border: 1px solid #ccc;
+        border-radius: 4px; 
+        font-size: 1.5rem;
+    }
+
+    input:focus {
+        border-color: #4CAF50;
+        outline: none;
+    }
+
+    label + input {
+        margin-bottom: 2rem;
+    }
+}
+
+
 
 button {
   background: var(--extra-color);
@@ -73,6 +116,7 @@ button:active {
 .board {
     width: 40rem;
     aspect-ratio: 1/1;
+    background-color: var(--tertiary-color);
 
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -80,5 +124,16 @@ button:active {
 }
 
 .cell {
-    border: 2px solid black;
+    border: 2px solid white;
+    color: white;
+    font-size: 10rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.endDialog {
+    font-size: 5rem;
+    font-weight: 600;
 }

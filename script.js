@@ -3,15 +3,15 @@ function createPlayer(name, type) {
     return {name, isX};
 }
 
-function createGame() {
+function createGame(player1Name, player2Name) {
     const gameBoard = (function() {
         let board = [['', '', ''], ['', '', ''], ['', '', '']];
 
-        // return true if board change was successful, false otherwise
         function getCell(r, c) {
             return board[r][c];
         }
 
+        // return true whether action was successful, false otherwise
         function setCell(r, c, type) {
             if(board[r][c] != '') {
                 console.log("Unable to take turn. Spot already taken");
@@ -25,34 +25,105 @@ function createGame() {
         return {getCell, setCell};
     })();
 
-    const player1 = createPlayer(prompt("Player 1 Name: "), prompt("Player 1 Type (X/O):"));
-    const player2 = createPlayer(prompt("Player 2 Name: "), prompt("Player 2 Type (X/O):"));
+    const player1 = createPlayer(player1Name, 'X');
+    const player2 = createPlayer(player2Name, 'O');
     let playerTurn = 1;
 
+    // return whether an X or O was placed, or an empty string when the action was unsuccessful
     function takeTurn(r, c) {
+        if(getWinner()) return '';
+        
         if(playerTurn == 1) {
-            if(gameBoard.setCell(r, c, player1.isX() ? 'X' : 'O')) {
+            if(gameBoard.setCell(r, c, 'X')) {
                 playerTurn = 2;
+                return 'X';
             }
         }
         else {
-            if(gameBoard.setCell(r, c, player2.isX() ? 'X' : 'O')) {
+            if(gameBoard.setCell(r, c, 'O')) {
                 playerTurn = 1;
+                return 'O';
             }
         }
+
+        return '';
     }
     
-    function hasWinner() {
+    function getWinner() {
+        let winner = null;
         for(let i = 0; i < 3; i++) {
-            if(gameBoard.getCell(i, 0) != '' && gameBoard.getCell(i, 0) == gameBoard.getCell(i, 1) && gameBoard.getCell(i, 1) == gameBoard.getCell(i, 2)) return true;
-            if(gameBoard.getCell(0, i) != '' && gameBoard.getCell(0, i) == gameBoard.getCell(1, i) && gameBoard.getCell(1, i) == gameBoard.getCell(2, i)) return true;
+            if(gameBoard.getCell(i, 0) != '' && gameBoard.getCell(i, 0) == gameBoard.getCell(i, 1) && gameBoard.getCell(i, 1) == gameBoard.getCell(i, 2)) {
+                winner = gameBoard.getCell(i, 0);
+                break;
+            }
+            if(gameBoard.getCell(0, i) != '' && gameBoard.getCell(0, i) == gameBoard.getCell(1, i) && gameBoard.getCell(1, i) == gameBoard.getCell(2, i)) {
+                winner = gameBoard.getCell(0, i);
+                break;
+            }
         }
 
-        if(gameBoard.getCell(0, 0) != '' && gameBoard.getCell(0, 0) == gameBoard.getCell(1, 1) && gameBoard.getCell(1, 1) == gameBoard.getCell(2, 2)) return true;
-        if(gameBoard.getCell(0, 2) != '' && gameBoard.getCell(0, 2) == gameBoard.getCell(1, 1) && gameBoard.getCell(1, 1) == gameBoard.getCell(2, 0)) return true;
+        if(gameBoard.getCell(0, 0) != '' && gameBoard.getCell(0, 0) == gameBoard.getCell(1, 1) && gameBoard.getCell(1, 1) == gameBoard.getCell(2, 2)) winner = gameBoard.getCell(0, 0);
+        if(gameBoard.getCell(0, 2) != '' && gameBoard.getCell(0, 2) == gameBoard.getCell(1, 1) && gameBoard.getCell(1, 1) == gameBoard.getCell(2, 0)) winner = gameBoard.getCell(0, 2);
         
-        return false;
+        if(winner == 'X') return player1;
+        else if(winner == 'O') return player2;
+
+        return null;
     }
 
-    return {takeTurn, hasWinner};
+    return {takeTurn, getWinner};
 }
+
+const newGameBtn = document.querySelector(".newGame");
+const startBtn = document.querySelector(".startBtn");
+const container = document.querySelector(".container");
+const startDialog = document.querySelector(".startDialog");
+const endDialog = document.querySelector(".endDialog");
+let gameObj;
+
+newGameBtn.addEventListener("click", () => {
+    startDialog.showModal();
+});
+
+startBtn.addEventListener("click", (event) => {
+    container.replaceChildren();
+    const player1Name = document.querySelector("#player1Name").value;
+    const player2Name = document.querySelector("#player2Name").value;
+
+    if(player1Name == '' || player2Name == '') return;
+
+    event.preventDefault();
+
+    gameObj = createGame(player1Name, player2Name);
+
+    const board = document.createElement("div");
+    board.classList.add("board");
+
+    for(let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        cell.addEventListener("click", () => {
+            const type = gameObj.takeTurn(Math.floor(i / 3), i % 3);
+            if(type) {
+                cell.textContent = type;
+            }
+            else {
+                return;
+            }
+
+            const winner = gameObj.getWinner();
+
+            if(winner) {
+                endDialog.textContent = `${winner.name} WON!`;
+                endDialog.showModal();
+            }
+        });
+
+        board.appendChild(cell);
+    }
+
+    container.appendChild(board);
+
+    startDialog.close();
+});
