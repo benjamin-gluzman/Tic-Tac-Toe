@@ -136,4 +136,5 @@ button:active {
 .endDialog {
     font-size: 5rem;
     font-weight: 600;
+    text-align: center;
 }

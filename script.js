@@ -79,6 +79,7 @@ const startBtn = document.querySelector(".startBtn");
 const container = document.querySelector(".container");
 const startDialog = document.querySelector(".startDialog");
 const endDialog = document.querySelector(".endDialog");
+const closeBtn = document.querySelector(".close")
 let gameObj;
 
 newGameBtn.addEventListener("click", () => {
@@ -87,14 +88,16 @@ newGameBtn.addEventListener("click", () => {
 
 startBtn.addEventListener("click", (event) => {
     container.replaceChildren();
-    const player1Name = document.querySelector("#player1Name").value;
-    const player2Name = document.querySelector("#player2Name").value;
+    const player1 = document.querySelector("#player1Name");
+    const player2 = document.querySelector("#player2Name");
 
-    if(player1Name == '' || player2Name == '') return;
+    if(player1.value == '' || player2.value == '') return;
 
     event.preventDefault();
 
-    gameObj = createGame(player1Name, player2Name);
+    gameObj = createGame(player1.value, player2.value);
+    player1.value = '';
+    player2.value = '';
 
     const board = document.createElement("div");
     board.classList.add("board");
@@ -115,7 +118,7 @@ startBtn.addEventListener("click", (event) => {
             const winner = gameObj.getWinner();
 
             if(winner) {
-                endDialog.textContent = `${winner.name} WON!`;
+                endDialog.firstChild.textContent = `${winner.name} WON!`;
                 endDialog.showModal();
             }
         });
@@ -126,4 +129,8 @@ startBtn.addEventListener("click", (event) => {
     container.appendChild(board);
 
     startDialog.close();
+});
+
+closeBtn.addEventListener("click", () => {
+    endDialog.close();
 });
